@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="glass-card rounded-2xl p-8 shadow-lg">
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-white">
+                Log in to your account
+            </h2>
+            <form class="mt-8 space-y-6" method="POST" action="{{ url_for('main.login') }}">
+                {{ form.csrf_token }}
+                <div class="rounded-md shadow-sm -space-y-px">
+                    <div>
+                        {{ form.email.label(class="sr-only") }}
+                        {{ form.email(class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 text-gray-300 placeholder-gray-500 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm", placeholder="Email address") }}
+                    </div>
+                    <div>
+                        {{ form.password.label(class="sr-only") }}
+                        {{ form.password(class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-600 bg-gray-800 text-gray-300 placeholder-gray-500 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm", placeholder="Password") }}
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        {{ form.remember_me(class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-800") }}
+                        {{ form.remember_me.label(class="ml-2 block text-sm text-gray-400") }}
+                    </div>
+                </div>
+
+                <div>
+                    {{ form.submit(class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white btn-primary-gradient cursor-pointer") }}
+                </div>
+            </form>
+            <p class="mt-6 text-center text-sm text-gray-400">
+                Need an account?
+                <a href="{{ url_for('main.signup') }}" class="font-medium text-blue-400 hover:text-blue-300">
+                    Sign Up
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

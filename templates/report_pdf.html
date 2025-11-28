@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>SkillMatchAI Analysis Report</title>
+</head>
+<body>
+    <div>
+        <h1>SkillMatchAI Analysis Report</h1>
+        <hr>
+        
+        <h2>ATS Compatibility Score: {{ report.ats_score }}%</h2>
+        <hr>
+
+        <h3>Missing Skills by Category</h3>
+        {% if report.missing_skills_by_category %}
+            {% for category, skills in report.missing_skills_by_category.items() %}
+                <h4>{{ category.replace('_', ' ').title() }}</h4>
+                <ul>
+                    {% for skill in skills %}
+                        <li>{{ skill }}</li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+        {% else %}
+            <p>No missing skills were found.</p>
+        {% endif %}
+        <hr>
+
+        <h3>Improvement Recommendations</h3>
+        <ul>
+            {% for rec in report.improvement_recommendations %}
+                <li>{{ rec }}</li>
+            {% endfor %}
+        </ul>
+        <hr>
+
+        <div>
+            <p>&copy; 2025 SkillMatchAI. All Rights Reserved.</p>
+            <p>Created by Avinash Shanbhag & Shashank Naik</p>
+        </div>
+    </div>
+</body>
+</html>
+

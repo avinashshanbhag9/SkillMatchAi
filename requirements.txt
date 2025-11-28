@@ -1,0 +1,11 @@
+Flask
+python-dotenv
+Flask-PyMongo
+Werkzeug
+Flask-WTF
+email_validator
+Flask-Login
+PyMuPDF
+python-docx
+pdfkit
+google-generativeai

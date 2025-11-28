@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="space-y-8" id="report-web-view">
+
+    <!-- Header for Web View -->
+    <div class="flex justify-between items-center flex-wrap gap-4" id="report-actions">
+        <div>
+            <h2 class="text-3xl font-bold text-white">Your Analysis Report</h2>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="{{ url_for('main.dashboard') }}" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-md">&larr; Analyze Another</a>
+            <button id="download-pdf-btn" class="btn-primary-gradient text-white font-bold py-2 px-4 rounded-md">Download Report as PDF</button>
+        </div>
+    </div>
+
+    <!-- Main Report Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left Column: Score -->
+        <div class="lg:col-span-1">
+            <div class="glass-card rounded-2xl p-6 text-center h-full flex flex-col justify-center">
+                <h3 class="text-lg font-semibold text-gray-300">ATS Compatibility Score</h3>
+                <p class="text-7xl font-bold text-blue-400 my-4">{{ report.ats_score }}%</p>
+                <p class="text-sm text-gray-400">This score estimates how well your resume matches the job description.</p>
+            </div>
+        </div>
+        <!-- Right Column: Details -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="glass-card rounded-2xl">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-white mb-4">Missing Skills by Category</h3>
+                    {% if report.missing_skills_by_category %}
+                        {% for category, skills in report.missing_skills_by_category.items() %}
+                            <div class="mb-4">
+                                <h4 class="font-semibold text-blue-400">{{ category.replace('_', ' ').title() }}</h4>
+                                <p class="text-sm text-gray-300 mt-1">{{ skills | join(', ') }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-gray-400">No missing skills found. Great job!</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-white mb-4">Improvement Recommendations</h3>
+                    {% if report.improvement_recommendations %}
+                        <ul class="space-y-3 list-disc list-inside text-gray-300">
+                            {% for rec in report.improvement_recommendations %}
+                                <li>{{ rec }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-gray-400">No specific recommendations. Your resume looks strong!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================================================================== -->
+<!-- V V V HIDDEN, PRINT-ONLY VERSION OF THE REPORT V V V               -->
+<!-- ==================================================================== -->
+<div id="report-print-view" class="hidden">
+    <!-- This is a simplified, single-column layout for the PDF -->
+    <style>
+        @page { size: A4; margin: 1.5cm; }
+        .print-body { font-family: 'Poppins', sans-serif; font-size: 10pt; line-height: 1.5; color: #333; }
+        .print-h1 { font-size: 24pt; color: #0969da; text-align: center; margin-bottom: 2rem; }
+        .print-card { border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1.5rem; overflow: hidden; page-break-inside: avoid; }
+        .print-card-header { background-color: #f0f6fc; padding: 0.75rem 1.25rem; font-weight: 600; font-size: 14pt; border-bottom: 1px solid #ccc; }
+        .print-card-body { padding: 1.25rem; }
+        .print-score { font-size: 48pt; text-align: center; font-weight: 700; color: #0969da; }
+        .print-category-title { font-weight: 600; font-size: 12pt; color: #0969da; margin-bottom: 0.5rem; }
+        .print-skill-list { margin-bottom: 1rem; }
+        .print-recommendations li { margin-bottom: 0.75rem; }
+        .print-footer { text-align: center; margin-top: 3rem; font-size: 8pt; color: #888; }
+    </style>
+    <div class="print-body">
+        <h1 class="print-h1">SkillMatchAI Analysis Report</h1>
+        <div class="print-card">
+            <div class="print-card-header">ATS Compatibility Score</div>
+            <div class="print-card-body"><p class="print-score">{{ report.ats_score }}%</p></div>
+        </div>
+        <div class="print-card">
+            <div class="print-card-header">Missing Skills by Category</div>
+            <div class="print-card-body">
+                {% if report.missing_skills_by_category %}
+                    {% for category, skills in report.missing_skills_by_category.items() %}
+                        <h3 class="print-category-title">{{ category.replace('_', ' ').title() }}</h3>
+                        <p class="print-skill-list">{{ skills | join(', ') }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>No missing skills found.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="print-card">
+            <div class="print-card-header">Improvement Recommendations</div>
+            <div class="print-card-body">
+                <ul class="print-recommendations">
+                    {% for rec in report.improvement_recommendations %}
+                        <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="print-footer">
+            <p>&copy; 2025 SkillMatchAI. All Rights Reserved.</p>
+            <p>Created by Avinash Shanbhag & Shashank Naik</p>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.getElementById('download-pdf-btn').addEventListener('click', function() {
+        // Temporarily replace the body's content with the print-friendly version
+        var originalContents = document.body.innerHTML;
+        var printContents = document.getElementById('report-print-view').innerHTML;
+        document.body.innerHTML = printContents;
+        
+        // Trigger the print dialog
+        window.print();
+        
+        // Restore the original page content after printing
+        document.body.innerHTML = originalContents;
+        // Re-attach the event listener since we replaced the element
+        // This is a simplified approach; a more robust one would re-initialize all scripts
+        document.getElementById('download-pdf-btn').addEventListener('click', arguments.callee);
+        // We also need to re-initialize particles and the chatbot if they existed on the page
+        // For this app, we know the layout.html handles that, but a full restore would be complex.
+        // Let's reload the page for simplicity and robustness.
+        window.location.reload();
+    });
+</script>
+{% endblock %}
+

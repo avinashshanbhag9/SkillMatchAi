@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="space-y-12">
+    <!-- Analysis Form Section -->
+    <div>
+        <h2 class="text-3xl font-bold text-white">Hello, {{ current_user.username }}!</h2>
+        <p class="mt-2 text-lg text-gray-400">Upload your resume and paste a job description below to get started.</p>
+        
+        <div class="mt-8 glass-card rounded-2xl p-8 shadow-lg">
+            <form method="POST" action="{{ url_for('main.dashboard') }}" enctype="multipart/form-data" class="space-y-6">
+                <div>
+                    <label for="resume" class="block text-sm font-medium text-gray-300 mb-2">Upload Your Resume (PDF or DOCX)</label>
+                    <input name="resume" id="resume" type="file" required class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-900 file:text-blue-200 hover:file:bg-blue-800 cursor-pointer">
+                </div>
+
+                <div>
+                    <label for="job_description" class="block text-sm font-medium text-gray-300">Paste Job Description</label>
+                    <div class="mt-2">
+                        <textarea id="job_description" name="job_description" rows="10" required class="appearance-none block w-full px-3 py-2 border border-gray-600 bg-gray-800 text-gray-300 placeholder-gray-500 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="Paste the full job description here..."></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-full text-white btn-primary-gradient cursor-pointer">Analyze Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Past Reports Section -->
+    <div>
+        <h3 class="text-2xl font-bold text-white">Your Past Reports</h3>
+        <div class="mt-6 glass-card rounded-2xl shadow-lg">
+            <div class="p-4">
+                {% if reports and reports|length > 0 %}
+                    <ul class="divide-y divide-gray-700">
+                        {% for report in reports %}
+                            {% set local_time = report.created_at.replace(tzinfo=pytz.utc).astimezone(pytz.timezone('Asia/Kolkata')) %}
+                            <li class="flex items-center justify-between py-4 px-2">
+                                <div class="text-sm text-gray-300">
+                                    <strong>Report from:</strong> {{ local_time.strftime('%B %d, %Y at %I:%M %p') }}
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <a href="{{ url_for('main.view_report', report_id=report._id) }}" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-md text-xs">View</a>
+                                    <form action="{{ url_for('main.delete_report', report_id=report._id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this report?');">
+                                        <button type="submit" class="bg-red-800 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md text-xs">Delete</button>
+                                    </form>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-gray-400 py-8">You have no past reports. Analyze a resume to get started!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

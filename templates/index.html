@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillMatchAI - AI Resume Analyzer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0d1117; /* GitHub Dark Charcoal */
+            color: #c9d1d9; /* Light Gray Text */
+        }
+        /* Style for the particle container */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        .glass-card {
+            background: rgba(22, 27, 34, 0.6); /* Slightly transparent dark card */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+        }
+        .btn-primary-gradient {
+            background-image: linear-gradient(to right, #2563eb, #3b82f6);
+            transition: all 0.3s ease;
+        }
+        .btn-primary-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Particle.js Container -->
+    <div id="particles-js"></div>
+
+    <div class="content-wrapper">
+        <!-- Header -->
+        <header class="container mx-auto px-6 py-4">
+            <nav class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-white">SkillMatchAI ✨</a>
+                <div>
+                    <a href="{{ url_for('main.login') }}" class="text-white hover:text-blue-400 mr-4">Login</a>
+                    <a href="{{ url_for('main.signup') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Sign Up</a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <main class="container mx-auto px-6 text-center pt-24 pb-12">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 leading-tight">Land Your Dream Job Faster</h1>
+            <p class="text-lg md:text-xl text-gray-400 mb-8 max-w-3xl mx-auto">Upload your resume, paste a job description, and let our AI provide an instant analysis to optimize your application and beat the bots.</p>
+            <a href="{{ url_for('main.signup') }}" class="btn-primary-gradient text-white font-bold py-3 px-8 rounded-full text-lg">Get Started for Free</a>
+        </main>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-white mb-12">How It Works</h2>
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <!-- Step 1 -->
+                    <div class="glass-card rounded-xl p-8">
+                        <div class="text-5xl mb-4">📄</div>
+                        <h3 class="text-xl font-semibold text-white mb-2">1. Upload & Paste</h3>
+                        <p class="text-gray-400">Simply upload your resume (PDF/DOCX) and paste the job description you're targeting.</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="glass-card rounded-xl p-8">
+                        <div class="text-5xl mb-4">🔬</div>
+                        <h3 class="text-xl font-semibold text-white mb-2">2. Analyze</h3>
+                        <p class="text-gray-400">Our AI scans both documents in seconds, comparing your skills and experience against the job requirements.</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="glass-card rounded-xl p-8">
+                        <div class="text-5xl mb-4">🏆</div>
+                        <h3 class="text-xl font-semibold text-white mb-2">3. Succeed</h3>
+                        <p class="text-gray-400">Receive an instant report with your ATS score, missing skills, and actionable recommendations to improve.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-8">
+            <div class="container mx-auto px-6 text-center text-gray-500">
+                <p>&copy; 2025 SkillMatchAI. All Rights Reserved.</p>
+                <p class="mt-2">Created by Avinash Shanbhag & Shashank Naik</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Particle.js Scripts -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#3b82f6" }, /* Blue particles */
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": false },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#1e293b", "opacity": 0.4, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": false, "straight": false, "out_mode": "out" }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } },
+                "modes": { "repulse": { "distance": 100 }, "push": { "particles_nb": 4 } }
+            },
+            "retina_detect": true
+        });
+    </script>
+</body>
+</html>
+

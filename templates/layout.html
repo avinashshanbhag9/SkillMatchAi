@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title or 'SkillMatchAI' }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #0d1117; color: #c9d1d9; }
+        #particles-js { position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: -1; }
+        .content-wrapper { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+        .glass-card { background: rgba(22, 27, 34, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(48, 54, 61, 0.5); }
+        .btn-primary-gradient { background-image: linear-gradient(to right, #2563eb, #3b82f6); transition: all 0.3s ease; }
+        .btn-primary-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2); }
+        main { flex-grow: 1; }
+        /* Chatbot Styles */
+        #chat-widget-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+        #chat-bubble { width: 60px; height: 60px; background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
+        #chat-bubble:hover { transform: scale(1.1); }
+        #chat-window { display: none; position: fixed; bottom: 90px; right: 20px; width: 350px; height: 500px; border-radius: 15px; overflow: hidden; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        .chat-header { background-color: #161b22; padding: 15px; text-align: center; color: white; font-weight: 600; }
+        .chat-body { flex-grow: 1; padding: 15px; overflow-y: auto; background-color: #0d1117; display: flex; flex-direction: column; }
+        .chat-input-container { padding: 10px; background-color: #161b22; }
+        .chat-input { background-color: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
+        .message { margin-bottom: 12px; max-width: 85%; }
+        .user-message { background-color: #2563eb; color: white; align-self: flex-end; border-radius: 15px 15px 0 15px; }
+        .bot-message { background-color: #21262d; color: #c9d1d9; align-self: flex-start; border-radius: 15px 15px 15px 0; }
+        .message p { padding: 10px 15px; margin: 0; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <div id="particles-js"></div>
+    <div class="content-wrapper">
+        <header class="container mx-auto px-6 py-4">
+            <nav class="flex justify-between items-center">
+                <a href="{{ url_for('main.home') }}" class="text-2xl font-bold text-white">SkillMatchAI ✨</a>
+                <div>
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('main.dashboard') }}" class="text-white hover:text-blue-400 mr-4">Dashboard</a>
+                        <a href="{{ url_for('main.logout') }}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('main.login') }}" class="text-white hover:text-blue-400 mr-4">Login</a>
+                        <a href="{{ url_for('main.signup') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Sign Up</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </header>
+        
+        <main class="container mx-auto px-6 py-8">
+             {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="glass-card rounded-md p-4 mb-4 border-l-4 {{ 'border-blue-500' if category == 'success' else 'border-red-500' }}">
+                            <p class="text-white">{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div id="chat-widget-container">
+        <div id="chat-bubble">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.828 8.828 0 01-4.323-1.152l-3.305 1.102a.5.5 0 01-.632-.632l1.102-3.305A8.828 8.828 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM4.433 13.918a6.975 6.975 0 0011.134-1.134.5.5 0 01.632.632 8.975 8.975 0 01-14.232 1.455l.001-.001-.001.001z" clip-rule="evenodd" /></svg>
+        </div>
+        <div id="chat-window" class="glass-card">
+            <div class="chat-header">SkillMatchAI Assistant</div>
+            <div class="chat-body" id="chat-body"></div>
+            <div class="chat-input-container"><input type="text" id="chat-input" class="chat-input w-full p-2 rounded-md" placeholder="Ask a question..."></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS("particles-js", {"particles":{"number":{"value":60,"density":{"enable":true,"value_area":800}},"color":{"value":"#3b82f6"},"shape":{"type":"circle"},"opacity":{"value":0.3,"random":true},"size":{"value":3,"random":true},"line_linked":{"enable":true,"distance":150,"color":"#1e293b","opacity":0.4,"width":1},"move":{"enable":true,"speed":1,"direction":"none","random":false,"straight":false,"out_mode":"out"}},"interactivity":{"detect_on":"canvas","events":{"onhover":{"enable":true,"mode":"grab"},"onclick":{"enable":false}}},"retina_detect":true});
+
+        const chatBubble = document.getElementById('chat-bubble');
+        const chatWindow = document.getElementById('chat-window');
+        const chatBody = document.getElementById('chat-body');
+        const chatInput = document.getElementById('chat-input');
+        
+        // --- The New, Expanded FAQ Knowledge Base ---
+        const faq = {
+            // About SkillMatchAI & Company
+            "what services do you provide": "We provide an AI-powered resume analysis tool. You upload a resume and job description, and we give you an ATS score, identify missing skills, and provide improvement recommendations.",
+            "who created skillmatchai": "SkillMatchAI was created by the talented developers Avinash Shanbhag and Shashank Naik.",
+            "what is skillmatchai": "SkillMatchAI is your personal career assistant! We help you optimize your resume to get past automated screeners (ATS) and land more interviews.",
+            "is skillmatchai free": "Yes, all features of SkillMatchAI are currently completely free to use.",
+            "is my data secure": "Absolutely. Your resume is used only for the analysis and is deleted from our servers immediately after. We do not store or share your personal data.",
+            "what is your mission": "Our mission is to empower job seekers with the tools and insights they need to navigate the modern, automated hiring process and achieve their career goals.",
+
+            // How to Use the Platform
+            "how do i get started": "Simply sign up for an account, go to your dashboard, upload your resume (PDF or DOCX), paste the job description, and click 'Analyze Now'.",
+            "what file types are supported": "We support the two most common resume formats: PDF (.pdf) and Microsoft Word (.docx).",
+            "how do i get the best results": "For the best analysis, use a final version of your resume and the full, detailed job description directly from the company's official careers page.",
+            "how do i see my past reports": "All of your analysis reports are automatically saved to your dashboard. You can see a list of them as soon as you log in.",
+            "can i download my report": "Yes! Every report has a 'Download Report as PDF' button, allowing you to save a clean, formatted copy for your records.",
+            "how do i delete a report": "On your dashboard, each past report has a 'Delete' button. Clicking it will permanently remove that report from your history.",
+            "can i analyze multiple resumes": "Yes, you can analyze as many different resumes and job descriptions as you like. There is no limit.",
+            "i forgot my password": "Currently, we do not have an automated password reset feature. Please ensure you store your password in a safe place.",
+
+            // Tech & Resume Advice (ATS, Keywords, etc.)
+            "what is a full stack developer": "A full stack developer is an engineer who can handle all aspects of web development, including the frontend (what the user sees), the backend (the server and database), and DevOps.",
+            "what is a data scientist": "A data scientist uses scientific methods, algorithms, and systems to extract knowledge and insights from structured and unstructured data, often involving machine learning.",
+            "what is devops": "DevOps is a set of practices that combines software development (Dev) and IT operations (Ops). It aims to shorten the development life cycle and provide continuous delivery with high software quality.",
+            "what is ui/ux": "UI (User Interface) is about the visual design of the screens and buttons you interact with. UX (User Experience) is about the overall feeling and ease-of-use of the entire product.",
+            "what is agile": "Agile is a project management methodology that uses short development cycles called 'sprints' to focus on continuous improvement and rapid response to change.",
+            "what is cloud computing": "Cloud computing is the delivery of on-demand computing services—including servers, storage, databases, and software—over the Internet ('the cloud').",
+            "what is an ats": "An ATS (Applicant Tracking System) is software used by recruiters to manage job applications. It automatically scans resumes for keywords to rank candidates, and a low rank means a human may never see your resume.",
+            "why is an ats score important": "A high ATS score is critical because it means your resume has passed the initial automated screening. It significantly increases the chance that a hiring manager will actually read your application.",
+            "how is the ats score calculated": "Our system simulates a real ATS. It identifies key skills and qualifications in the job description and then calculates a score based on how many of those are present in your resume.",
+            "what are keywords": "Keywords are specific nouns and phrases that describe the core skills and qualifications for a job (e.g., 'Python', 'Project Management', 'SEO'). Using the exact keywords from the job description is essential.",
+            "best resume format": "For an ATS, a clean, simple, single-column format is best. Use standard fonts (like Arial, Calibri) and clear headings. Avoid complex tables, images, or columns.",
+            "how long should my resume be": "A one-page resume is ideal for most professionals. A two-page resume is acceptable only if you have over 10 years of highly relevant experience for the specific role.",
+            "common resume mistakes": "Common mistakes include typos, not tailoring the resume to the job, being too generic, and not quantifying achievements with numbers.",
+            "how to quantify achievements": "Use numbers to show impact. Instead of 'Improved performance,' write 'Refactored a key feature, improving performance by 30%.'",
+            "soft skill vs hard skill": "Hard skills are teachable, technical abilities like 'Python programming' or 'SQL'. Soft skills are interpersonal traits like 'communication' or 'teamwork'. Both are important!",
+            "should i use a cover letter": "Yes! A well-written cover letter shows genuine interest and allows you to tell a story that your resume can't. Always include one unless the application specifically says not to.",
+
+            // General & Random Tech Questions
+            "what is an api": "An API (Application Programming Interface) is a set of rules that allows different software applications to communicate with each other.",
+            "library vs framework": "A library is a collection of code that you call when you need it (e.g., a math library). A framework is a larger structure that calls your code; it provides the skeleton for your application.",
+            "what is git": "Git is a version control system that helps developers track changes in their code, collaborate with others, and revert to previous versions if something goes wrong.",
+            "most popular programming language": "It changes, but languages like Python and JavaScript are consistently among the most popular and in-demand for web development, data science, and more.",
+            "tell me a tech joke": "Why do programmers prefer dark mode? Because light attracts bugs!",
+            "who are you": "I am the SkillMatchAI assistant, a rule-based chatbot designed to answer your questions about our service and general job application topics.",
+            "what is your purpose": "My purpose is to provide quick, helpful answers to make your experience with SkillMatchAI as smooth as possible.",
+            "thank you": "You're very welcome! I'm here to help.",
+            "bye": "Goodbye! Best of luck with your job applications!",
+            "hello": "Hello! How can I assist you today?",
+            "hi": "Hi there! What can I help you with?",
+        };
+        
+        chatBubble.addEventListener('click', () => {
+            chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+            if (chatWindow.style.display === 'flex' && chatBody.children.length === 0) {
+                addBotMessage("Hi there! I'm the SkillMatchAI assistant. How can I help you today?");
+            }
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && chatInput.value.trim() !== '') {
+                const userMessage = chatInput.value.trim();
+                addUserMessage(userMessage);
+                chatInput.value = '';
+                findAnswer(userMessage);
+            }
+        });
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `<p>${message}</p>`;
+            chatBody.appendChild(messageDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function addBotMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot-message';
+            messageDiv.innerHTML = `<p>${message}</p>`;
+            chatBody.appendChild(messageDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // --- THIS IS THE NEW, SMARTER findAnswer FUNCTION ---
+        function findAnswer(userQuestion) {
+            const question = userQuestion.toLowerCase();
+            let bestMatchKey = '';
+            
+            // Find the longest, most specific matching key in our FAQ
+            for (const key in faq) {
+                if (question.includes(key) && key.length > bestMatchKey.length) {
+                    bestMatchKey = key;
+                }
+            }
+            
+            const answer = faq[bestMatchKey] || "I'm not sure how to answer that. Could you try rephrasing? You can ask about file types, ATS scores, or resume tips.";
+            
+            setTimeout(() => {
+                addBotMessage(answer);
+            }, 500); // Simulate bot "thinking"
+        }
+    </script>
+</body>
+</html>
+
